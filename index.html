@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Palette Genius Pro - AI Color Intelligence</title>
+   <script src="https://cdn.tailwindcss.com"></script>
+   <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@700&display=swap');
+
+      * {
+         margin: 0;
+         padding: 0;
+         box-sizing: border-box;
+      }
+
+      body {
+         font-family: 'Inter', sans-serif;
+         background: #000000;
+         color: #ffffff;
+         overflow-x: hidden;
+      }
+
+      h1,
+      h2,
+      h3 {
+         font-family: 'Space Grotesk', sans-serif;
+         letter-spacing: -0.03em;
+      }
+
+      /* Premium gradient background */
+      .gradient-bg {
+         position: fixed;
+         inset: 0;
+         background: radial-gradient(circle at 20% 20%, rgba(88, 28, 135, 0.15) 0%, transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.15) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(147, 51, 234, 0.1) 0%, transparent 50%);
+         pointer-events: none;
+         z-index: 0;
+      }
+
+      /* Noise texture */
+      .noise {
+         position: fixed;
+         inset: 0;
+         background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='3.5' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.025'/%3E%3C/svg%3E");
+         pointer-events: none;
+         z-index: 1;
+      }
+
+      /* Glass card effect */
+      .glass-card {
+         background: rgba(255, 255, 255, 0.02);
+         backdrop-filter: blur(20px);
+         border: 1px solid rgba(255, 255, 255, 0.08);
+         border-radius: 24px;
+         transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .glass-card:hover {
+         background: rgba(255, 255, 255, 0.04);
+         border-color: rgba(255, 255, 255, 0.15);
+         transform: translateY(-4px);
+         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Upload zone */
+      .upload-zone {
+         border: 2px dashed rgba(255, 255, 255, 0.15);
+         background: rgba(255, 255, 255, 0.02);
+         transition: all 0.3s ease;
+         position: relative;
+         overflow: hidden;
+      }
+
+      .upload-zone::before {
+         content: '';
+         position: absolute;
+         inset: 0;
+         background: linear-gradient(135deg, rgba(147, 51, 234, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+         opacity: 0;
+         transition: opacity 0.3s ease;
+      }
+
+      .upload-zone:hover {
+         border-color: rgba(147, 51, 234, 0.5);
+         transform: translateY(-2px);
+      }
+
+      .upload-zone:hover::before {
+         opacity: 1;
+      }
+
+      .upload-zone.drag-over {
+         border-color: #06b6d4;
+         background: rgba(6, 182, 212, 0.1);
+         transform: scale(1.01);
+      }
+
+      /* Color swatches */
+      .color-swatch {
+         height: 120px;
+         border-radius: 16px;
+         cursor: pointer;
+         transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+         position: relative;
+         overflow: hidden;
+         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      .color-swatch::before {
+         content: '';
+         position: absolute;
+         inset: 0;
+         background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.3) 100%);
+         opacity: 0;
+         transition: opacity 0.3s ease;
+      }
+
+      .color-swatch:hover {
+         transform: translateY(-8px) scale(1.05);
+         box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+      }
+
+      .color-swatch:hover::before {
+         opacity: 1;
+      }
+
+      /* Gradient preview */
+      .gradient-preview {
+         height: 80px;
+         border-radius: 12px;
+         cursor: pointer;
+         transition: all 0.3s ease;
+      }
+
+      .gradient-preview:hover {
+         transform: scale(1.02);
+         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Buttons */
+      .btn-primary {
+         background: linear-gradient(135deg, #9333ea 0%, #7c3aed 100%);
+         color: #fff;
+         font-weight: 600;
+         padding: 14px 32px;
+         border-radius: 12px;
+         border: none;
+         cursor: pointer;
+         transition: all 0.3s ease;
+         box-shadow: 0 4px 20px rgba(147, 51, 234, 0.4);
+         position: relative;
+         overflow: hidden;
+      }
+
+      .btn-primary::before {
+         content: '';
+         position: absolute;
+         inset: 0;
+         background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+         opacity: 0;
+         transition: opacity 0.3s ease;
+      }
+
+      .btn-primary:hover {
+         transform: translateY(-2px);
+         box-shadow: 0 8px 28px rgba(147, 51, 234, 0.5);
+      }
+
+      .btn-primary:hover::before {
+         opacity: 1;
+      }
+
+      .btn-secondary {
+         background: rgba(255, 255, 255, 0.05);
+         color: #fff;
+         font-weight: 600;
+         padding: 12px 24px;
+         border-radius: 10px;
+         border: 1px solid rgba(255, 255, 255, 0.1);
+         cursor: pointer;
+         transition: all 0.3s ease;
+      }
+
+      .btn-secondary:hover {
+         background: rgba(255, 255, 255, 0.1);
+         border-color: rgba(255, 255, 255, 0.2);
+         transform: translateY(-1px);
+      }
+
+      /* Tabs */
+      .tab-button {
+         padding: 12px 24px;
+         background: transparent;
+         border: none;
+         color: rgba(255, 255, 255, 0.5);
+         font-weight: 600;
+         cursor: pointer;
+         transition: all 0.3s ease;
+         border-bottom: 2px solid transparent;
+      }
+
+      .tab-button:hover {
+         color: rgba(255, 255, 255, 0.8);
+      }
+
+      .tab-button.active {
+         color: #9333ea;
+         border-bottom-color: #9333ea;
+      }
+
+      /* Animations */
+      @keyframes fadeInUp {
+         from {
+            opacity: 0;
+            transform: translateY(30px);
+         }
+
+         to {
+            opacity: 1;
+            transform: translateY(0);
+         }
+      }
+
+      .animate-in {
+         animation: fadeInUp 0.6s ease forwards;
+      }
+
+      @keyframes pulse {
+
+         0%,
+         100% {
+            opacity: 1;
+         }
+
+         50% {
+            opacity: 0.5;
+         }
+      }
+
+      .pulse {
+         animation: pulse 2s ease-in-out infinite;
+      }
+
+      /* Notification */
+      .notification {
+         position: fixed;
+         bottom: 30px;
+         right: 30px;
+         background: linear-gradient(135deg, #9333ea 0%, #7c3aed 100%);
+         color: #fff;
+         padding: 16px 28px;
+         border-radius: 12px;
+         font-weight: 600;
+         box-shadow: 0 8px 32px rgba(147, 51, 234, 0.5);
+         z-index: 10000;
+         animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+         from {
+            transform: translateX(400px);
+            opacity: 0;
+         }
+
+         to {
+            transform: translateX(0);
+            opacity: 1;
+         }
+      }
+
+      /* Website preview mockup */
+      .website-mockup {
+         background: #ffffff;
+         border-radius: 16px;
+         overflow: hidden;
+         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+         transition: all 0.4s ease;
+      }
+
+      .website-mockup:hover {
+         transform: translateY(-8px);
+         box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+      }
+
+      /* Contrast checker badge */
+      .contrast-badge {
+         display: inline-flex;
+         align-items: center;
+         gap: 6px;
+         padding: 6px 12px;
+         border-radius: 8px;
+         font-size: 12px;
+         font-weight: 600;
+      }
+
+      .contrast-pass {
+         background: rgba(34, 197, 94, 0.2);
+         color: #22c55e;
+      }
+
+      .contrast-fail {
+         background: rgba(239, 68, 68, 0.2);
+         color: #ef4444;
+      }
+
+      canvas {
+         display: none;
+      }
+
+      input[type="file"] {
+         display: none;
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+         width: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+         background: rgba(255, 255, 255, 0.02);
+      }
+
+      ::-webkit-scrollbar-thumb {
+         background: rgba(255, 255, 255, 0.1);
+         border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+         background: rgba(255, 255, 255, 0.2);
+      }
+
+      /* Toggle switch */
+      .toggle-switch {
+         position: relative;
+         width: 48px;
+         height: 24px;
+         background: rgba(255, 255, 255, 0.1);
+         border-radius: 12px;
+         cursor: pointer;
+         transition: background 0.3s ease;
+      }
+
+      .toggle-switch.active {
+         background: #9333ea;
+      }
+
+      .toggle-switch::after {
+         content: '';
+         position: absolute;
+         top: 2px;
+         left: 2px;
+         width: 20px;
+         height: 20px;
+         background: white;
+         border-radius: 50%;
+         transition: transform 0.3s ease;
+      }
+
+      .toggle-switch.active::after {
+         transform: translateX(24px);
+      }
+   </style>
+</head>
+
+<body>
+   <div class="gradient-bg"></div>
+   <div class="noise"></div>
+
+   <!-- Header -->
+   <header class="py-8 px-6 relative z-10 border-b border-white/5">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+         <div>
+            <h1
+               class="text-4xl md:text-5xl mb-2 bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
+               PALETTE GENIUS PRO
+            </h1>
+            <p class="text-gray-500 text-sm md:text-base">AI-Powered Color Intelligence & Theme Generator</p>
+         </div>
+         <div class="text-right">
+            <div class="text-xs text-gray-600 uppercase tracking-wider mb-1">Colors Extracted</div>
+            <div id="colorCount"
+               class="text-4xl font-bold bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">0
+            </div>
+         </div>
+      </div>
+   </header>
+
+   <main class="max-w-7xl mx-auto px-6 pb-20 relative z-10">
+
+      <!-- Upload Section -->
+      <section id="uploadSection" class="animate-in mt-12">
+         <input type="file" id="fileInput" accept="image/*">
+         <div id="uploadZone" class="upload-zone rounded-3xl p-16 md:p-24 text-center cursor-pointer">
+            <div class="pulse mb-6">
+               <svg class="w-20 h-20 mx-auto text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                     d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                  </path>
+               </svg>
+            </div>
+            <h2 class="text-3xl md:text-5xl mb-4 font-bold">Drop Your Image</h2>
+            <p class="text-gray-500 mb-8 text-lg">Upload any image to extract an intelligent color palette</p>
+            <button type="button" class="btn-primary inline-block">
+               Choose Image
+            </button>
+            <p class="text-xs text-gray-700 mt-8">Supports JPG, PNG, WebP, GIF • Max 10MB</p>
+         </div>
+      </section>
+
+      <!-- Main Content -->
+      <div id="mainContent" class="hidden">
+
+         <!-- Image Preview -->
+         <section id="previewSection" class="animate-in mt-12">
+            <div class="glass-card p-8">
+               <div class="flex items-center justify-between mb-6">
+                  <h2 class="text-2xl font-bold">Uploaded Image</h2>
+                  <button onclick="resetApp()" class="btn-secondary">
+                     ← New Image
+                  </button>
+               </div>
+               <div class="relative rounded-2xl overflow-hidden bg-black/20">
+                  <img id="previewImage" class="w-full h-auto max-h-[500px] object-contain" alt="Preview">
+               </div>
+            </div>
+         </section>
+
+         <!-- Color Palette -->
+         <section id="paletteSection" class="animate-in mt-12">
+            <div class="mb-6">
+               <h2 class="text-3xl font-bold mb-2">Extracted Palette</h2>
+               <p class="text-gray-500">Click any color to copy • Intelligent k-means clustering</p>
+            </div>
+            <div id="mainPalette" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 mb-6">
+               <!-- Colors inserted here -->
+            </div>
+            <div class="flex gap-4 flex-wrap">
+               <button onclick="copyAllColors()" class="btn-primary">
+                  📋 Copy All Hex Codes
+               </button>
+               <button onclick="downloadPalette()" class="btn-secondary">
+                  💾 Save Palette Image
+               </button>
+               <button onclick="generateAdvancedFeatures()" class="btn-secondary">
+                  ✨ Generate All Features
+               </button>
+            </div>
+         </section>
+
+         <!-- Tabs Navigation -->
+         <section class="mt-16 mb-8">
+            <div class="flex gap-4 border-b border-white/10 overflow-x-auto">
+               <button class="tab-button active" onclick="switchTab('harmonies')">Color Harmonies</button>
+               <button class="tab-button" onclick="switchTab('gradients')">Gradients</button>
+               <button class="tab-button" onclick="switchTab('website')">Website Preview</button>
+               <button class="tab-button" onclick="switchTab('accessibility')">Accessibility</button>
+               <button class="tab-button" onclick="switchTab('mockups')">Design Mockups</button>
+            </div>
+         </section>
+
+         <!-- Tab Content -->
+         <div id="tabContent">
+
+            <!-- Harmonies Tab -->
+            <section id="harmoniesTab" class="tab-content">
+               <div class="mb-6">
+                  <h2 class="text-3xl font-bold mb-2">Color Harmonies</h2>
+                  <p class="text-gray-500">Scientifically matched combinations based on color theory</p>
+               </div>
+               <div id="harmoniesGrid" class="grid md:grid-cols-2 gap-6">
+                  <!-- Harmonies inserted here -->
+               </div>
+            </section>
+
+            <!-- Gradients Tab -->
+            <section id="gradientsTab" class="tab-content hidden">
+               <div class="mb-6">
+                  <h2 class="text-3xl font-bold mb-2">Smart Gradients</h2>
+                  <p class="text-gray-500">Auto-generated gradients from your palette</p>
+               </div>
+               <div id="gradientsGrid" class="grid md:grid-cols-2 gap-6">
+                  <!-- Gradients inserted here -->
+               </div>
+            </section>
+
+            <!-- Website Preview Tab -->
+            <section id="websiteTab" class="tab-content hidden">
+               <div class="mb-6">
+                  <h2 class="text-3xl font-bold mb-2">Live Website Theme Preview</h2>
+                  <p class="text-gray-500">See how your colors work in a real website</p>
+               </div>
+
+               <!-- Theme Controls -->
+               <div class="glass-card p-6 mb-6">
+                  <div class="flex items-center justify-between flex-wrap gap-4">
+                     <div class="flex items-center gap-4">
+                        <label class="text-sm text-gray-400">Primary Color:</label>
+                        <div class="flex gap-2">
+                           <div id="themeColorPickers"></div>
+                        </div>
+                     </div>
+                     <div class="flex items-center gap-3">
+                        <span class="text-sm text-gray-400">Dark Mode</span>
+                        <div class="toggle-switch" onclick="toggleDarkMode()" id="darkModeToggle"></div>
+                     </div>
+                  </div>
+               </div>
+
+               <!-- Website Preview -->
+               <div id="websitePreview" class="website-mockup">
+                  <!-- Website content inserted here -->
+               </div>
+            </section>
+
+            <!-- Accessibility Tab -->
+            <section id="accessibilityTab" class="tab-content hidden">
+               <div class="mb-6">
+                  <h2 class="text-3xl font-bold mb-2">Accessibility Checker</h2>
+                  <p class="text-gray-500">WCAG 2.1 contrast ratios and readability analysis</p>
+               </div>
+               <div id="accessibilityGrid" class="grid gap-6">
+                  <!-- Accessibility info inserted here -->
+               </div>
+            </section>
+
+            <!-- Mockups Tab -->
+            <section id="mockupsTab" class="tab-content hidden">
+               <div class="mb-6">
+                  <h2 class="text-3xl font-bold mb-2">Design Mockups</h2>
+                  <p class="text-gray-500">See your palette in real-world applications</p>
+               </div>
+               <div id="mockupsGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <!-- Mockups inserted here -->
+               </div>
+            </section>
+
+         </div>
+
+      </div>
+
+   </main>
+
+   <canvas id="canvas"></canvas>
+
+   <script>
+      // State
+      let extractedColors = [];
+      let uploadedImage = null;
+      let currentThemeColors = { primary: '', secondary: '', accent: '' };
+      let isDarkMode = false;
+
+      // DOM Elements
+      const fileInput = document.getElementById('fileInput');
+      const uploadSection = document.getElementById('uploadSection');
+      const mainContent = document.getElementById('mainContent');
+      const previewImage = document.getElementById('previewImage');
+      const mainPalette = document.getElementById('mainPalette');
+      const colorCount = document.getElementById('colorCount');
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+
+      // Upload zone
+      const uploadZone = document.getElementById('uploadZone');
+      uploadZone.addEventListener('click', () => fileInput.click());
+
+      uploadZone.addEventListener('dragover', (e) => {
+         e.preventDefault();
+         uploadZone.classList.add('drag-over');
+      });
+
+      uploadZone.addEventListener('dragleave', () => {
+         uploadZone.classList.remove('drag-over');
+      });
+
+      uploadZone.addEventListener('drop', (e) => {
+         e.preventDefault();
+         uploadZone.classList.remove('drag-over');
+         if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+      });
+
+      fileInput.addEventListener('change', (e) => {
+         if (e.target.files.length > 0) handleFile(e.target.files[0]);
+      });
+
+      // Handle file
+      function handleFile(file) {
+         if (!file.type.startsWith('image/')) {
+            alert('Please upload an image file');
+            return;
+         }
+
+         const reader = new FileReader();
+         reader.onload = (e) => {
+            uploadedImage = new Image();
+            uploadedImage.onload = () => {
+               previewImage.src = e.target.result;
+               extractColors();
+               showMainContent();
+            };
+            uploadedImage.src = e.target.result;
+         };
+         reader.readAsDataURL(file);
+      }
+
+      // Extract colors using k-means
+      function extractColors() {
+         const maxSize = 400;
+         let width = uploadedImage.width;
+         let height = uploadedImage.height;
+
+         if (width > maxSize || height > maxSize) {
+            if (width > height) {
+               height = Math.round((height * maxSize) / width);
+               width = maxSize;
+            } else {
+               width = Math.round((width * maxSize) / height);
+               height = maxSize;
+            }
+         }
+
+         canvas.width = width;
+         canvas.height = height;
+         ctx.drawImage(uploadedImage, 0, 0, width, height);
+
+         const imageData = ctx.getImageData(0, 0, width, height);
+         const pixels = imageData.data;
+
+         const pixelColors = [];
+         for (let i = 0; i < pixels.length; i += 20) {
+            const r = pixels[i];
+            const g = pixels[i + 1];
+            const b = pixels[i + 2];
+            const a = pixels[i + 3];
+
+            if (a > 125) {
+               const brightness = (r + g + b) / 3;
+               if (brightness > 15 && brightness < 240) {
+                  pixelColors.push({ r, g, b });
+               }
+            }
+         }
+
+         const numColors = 8;
+         const clusters = kMeansClustering(pixelColors, numColors, 25);
+         clusters.sort((a, b) => b.count - a.count);
+
+         extractedColors = ensureColorDiversity(clusters.map(c =>
+            rgbToHex(Math.round(c.r), Math.round(c.g), Math.round(c.b))
+         ));
+
+         colorCount.textContent = extractedColors.length;
+         displayPalette();
+      }
+
+      // K-means clustering
+      function kMeansClustering(pixels, k, maxIterations) {
+         if (pixels.length === 0) return [];
+
+         let centroids = [];
+         for (let i = 0; i < k; i++) {
+            const randomPixel = pixels[Math.floor(Math.random() * pixels.length)];
+            centroids.push({ ...randomPixel, count: 0 });
+         }
+
+         for (let iteration = 0; iteration < maxIterations; iteration++) {
+            const clusters = Array(k).fill(null).map(() => []);
+
+            pixels.forEach(pixel => {
+               let minDistance = Infinity;
+               let closestCentroid = 0;
+
+               centroids.forEach((centroid, index) => {
+                  const distance = Math.sqrt(
+                     Math.pow(pixel.r - centroid.r, 2) +
+                     Math.pow(pixel.g - centroid.g, 2) +
+                     Math.pow(pixel.b - centroid.b, 2)
+                  );
+
+                  if (distance < minDistance) {
+                     minDistance = distance;
+                     closestCentroid = index;
+                  }
+               });
+
+               clusters[closestCentroid].push(pixel);
+            });
+
+            let changed = false;
+            centroids = clusters.map((cluster, index) => {
+               if (cluster.length === 0) return centroids[index];
+
+               const newCentroid = {
+                  r: cluster.reduce((sum, p) => sum + p.r, 0) / cluster.length,
+                  g: cluster.reduce((sum, p) => sum + p.g, 0) / cluster.length,
+                  b: cluster.reduce((sum, p) => sum + p.b, 0) / cluster.length,
+                  count: cluster.length
+               };
+
+               if (Math.abs(newCentroid.r - centroids[index].r) > 1 ||
+                  Math.abs(newCentroid.g - centroids[index].g) > 1 ||
+                  Math.abs(newCentroid.b - centroids[index].b) > 1) {
+                  changed = true;
+               }
+
+               return newCentroid;
+            });
+
+            if (!changed) break;
+         }
+
+         return centroids.filter(c => c.count > 0);
+      }
+
+      // Ensure color diversity
+      function ensureColorDiversity(colors) {
+         const diverse = [colors[0]];
+         const minDistance = 50;
+
+         for (let i = 1; i < colors.length; i++) {
+            const color = colors[i];
+            const rgb = hexToRgb(color);
+            let isDiverse = true;
+
+            for (let existing of diverse) {
+               const existingRgb = hexToRgb(existing);
+               const distance = Math.sqrt(
+                  Math.pow(rgb.r - existingRgb.r, 2) +
+                  Math.pow(rgb.g - existingRgb.g, 2) +
+                  Math.pow(rgb.b - existingRgb.b, 2)
+               );
+
+               if (distance < minDistance) {
+                  isDiverse = false;
+                  break;
+               }
+            }
+
+            if (isDiverse) diverse.push(color);
+            if (diverse.length >= 8) break;
+         }
+
+         return diverse;
+      }
+
+      // Display palette
+      function displayPalette() {
+         mainPalette.innerHTML = extractedColors.map((color, i) => `
+            <div class="relative group">
+               <div class="color-swatch" style="background-color: ${color}" onclick="copyColor('${color}')">
+                  <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                     <span class="text-white font-bold text-sm drop-shadow-lg">Click to Copy</span>
+                  </div>
+               </div>
+               <div class="mt-3 text-center">
+                  <div class="font-bold text-sm">${color.toUpperCase()}</div>
+                  <div class="text-xs text-gray-600">${getColorName(color)}</div>
+               </div>
+            </div>
+         `).join('');
+      }
+
+      // Tab switching
+      function switchTab(tabName) {
+         document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+         document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+
+         event.target.classList.add('active');
+         document.getElementById(tabName + 'Tab').classList.remove('hidden');
+
+         if (tabName === 'website' && !currentThemeColors.primary) {
+            generateWebsitePreview();
+         }
+      }
+
+      // Generate all features
+      function generateAdvancedFeatures() {
+         generateHarmonies();
+         generateGradients();
+         generateWebsitePreview();
+         generateAccessibility();
+         generateMockups();
+         showNotification('All features generated! 🎨');
+      }
+
+      // Generate harmonies
+      function generateHarmonies() {
+         const baseColor = extractedColors[0];
+         const rgb = hexToRgb(baseColor);
+         const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+
+         const harmonies = {
+            'Complementary': {
+               colors: [baseColor, hslToHex((hsl.h + 180) % 360, hsl.s, hsl.l)],
+               description: 'Maximum contrast - opposite colors on the wheel'
+            },
+            'Analogous': {
+               colors: [
+                  hslToHex((hsl.h - 30 + 360) % 360, hsl.s, hsl.l),
+                  baseColor,
+                  hslToHex((hsl.h + 30) % 360, hsl.s, hsl.l)
+               ],
+               description: 'Harmonious neighbors - naturally pleasing combination'
+            },
+            'Triadic': {
+               colors: [
+                  baseColor,
+                  hslToHex((hsl.h + 120) % 360, hsl.s, hsl.l),
+                  hslToHex((hsl.h + 240) % 360, hsl.s, hsl.l)
+               ],
+               description: 'Balanced triangle - vibrant and dynamic'
+            },
+            'Split Complementary': {
+               colors: [
+                  baseColor,
+                  hslToHex((hsl.h + 150) % 360, hsl.s, hsl.l),
+                  hslToHex((hsl.h + 210) % 360, hsl.s, hsl.l)
+               ],
+               description: 'Softer contrast - refined and sophisticated'
+            },
+            'Tetradic': {
+               colors: [
+                  baseColor,
+                  hslToHex((hsl.h + 90) % 360, hsl.s, hsl.l),
+                  hslToHex((hsl.h + 180) % 360, hsl.s, hsl.l),
+                  hslToHex((hsl.h + 270) % 360, hsl.s, hsl.l)
+               ],
+               description: 'Four-way balance - rich and diverse'
+            },
+            'Monochromatic': {
+               colors: [
+                  hslToHex(hsl.h, hsl.s, Math.max(20, hsl.l - 20)),
+                  baseColor,
+                  hslToHex(hsl.h, Math.max(30, hsl.s - 20), Math.min(80, hsl.l + 20)),
+                  hslToHex(hsl.h, Math.max(20, hsl.s - 40), Math.min(90, hsl.l + 30))
+               ],
+               description: 'Single hue variations - cohesive and elegant'
+            }
+         };
+
+         const harmoniesGrid = document.getElementById('harmoniesGrid');
+         harmoniesGrid.innerHTML = Object.entries(harmonies).map(([name, data]) => `
+            <div class="glass-card p-6">
+               <h3 class="text-xl font-bold mb-2">${name}</h3>
+               <p class="text-sm text-gray-500 mb-4">${data.description}</p>
+               <div class="grid grid-cols-${Math.min(data.colors.length, 4)} gap-2 mb-4">
+                  ${data.colors.map(color => `
+                     <div class="aspect-square rounded-lg cursor-pointer hover:scale-110 transition-transform" 
+                          style="background-color: ${color}"
+                          onclick="copyColor('${color}')"
+                          title="${color}">
+                     </div>
+                  `).join('')}
+               </div>
+               <div class="flex gap-2 flex-wrap">
+                  ${data.colors.map(color => `
+                     <code class="text-xs bg-white/5 px-2 py-1 rounded cursor-pointer hover:bg-white/10"
+                           onclick="copyColor('${color}')">${color.toUpperCase()}</code>
+                  `).join('')}
+               </div>
+            </div>
+         `).join('');
+      }
+
+      // Generate gradients
+      function generateGradients() {
+         const gradients = [];
+
+         for (let i = 0; i < extractedColors.length - 1; i++) {
+            gradients.push({
+               name: `Gradient ${i + 1}`,
+               css: `linear-gradient(135deg, ${extractedColors[i]} 0%, ${extractedColors[i + 1]} 100%)`
+            });
+         }
+
+         gradients.push({
+            name: 'Multi-Stop',
+            css: `linear-gradient(135deg, ${extractedColors.slice(0, 4).join(', ')})`
+         });
+
+         gradients.push({
+            name: 'Radial',
+            css: `radial-gradient(circle, ${extractedColors[0]} 0%, ${extractedColors[1]} 100%)`
+         });
+
+         const gradientsGrid = document.getElementById('gradientsGrid');
+         gradientsGrid.innerHTML = gradients.map(gradient => `
+            <div class="glass-card p-6">
+               <h3 class="text-lg font-bold mb-4">${gradient.name}</h3>
+               <div class="gradient-preview mb-4" 
+                    style="background: ${gradient.css}"
+                    onclick="copyColor('${gradient.css}')">
+               </div>
+               <code class="text-xs bg-white/5 px-3 py-2 rounded block overflow-x-auto cursor-pointer hover:bg-white/10"
+                     onclick="copyColor('${gradient.css}')">${gradient.css}</code>
+            </div>
+         `).join('');
+      }
+
+      // Generate website preview
+      function generateWebsitePreview() {
+         currentThemeColors = {
+            primary: extractedColors[0],
+            secondary: extractedColors[1] || extractedColors[0],
+            accent: extractedColors[2] || extractedColors[1] || extractedColors[0]
+         };
+
+         // Theme color pickers
+         const themeColorPickers = document.getElementById('themeColorPickers');
+         themeColorPickers.innerHTML = extractedColors.slice(0, 5).map(color => `
+            <div class="w-8 h-8 rounded-lg cursor-pointer border-2 border-transparent hover:border-white/50 transition"
+                 style="background-color: ${color}"
+                 onclick="updateThemeColor('${color}')"
+                 title="${color}">
+            </div>
+         `).join('');
+
+         updateWebsitePreview();
+      }
+
+      // Update website preview
+      function updateWebsitePreview() {
+         const { primary, secondary, accent } = currentThemeColors;
+         const bgColor = isDarkMode ? '#0a0a0a' : '#ffffff';
+         const textColor = isDarkMode ? '#ffffff' : '#000000';
+         const mutedText = isDarkMode ? '#9ca3af' : '#6b7280';
+         const cardBg = isDarkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)';
+         const cardBorder = isDarkMode ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
+
+         document.getElementById('websitePreview').innerHTML = `
+            <div style="background: ${bgColor}; color: ${textColor}; min-height: 800px;">
+               <!-- Navigation Bar -->
+               <nav style="background: ${primary}; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                     <div style="width: 40px; height: 40px; background: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: ${primary};">
+                        YB
+                     </div>
+                     <div style="font-size: 24px; font-weight: bold; color: white;">YourBrand</div>
+                  </div>
+                  <div style="display: flex; gap: 32px; align-items: center;">
+                     <a href="#" style="color: white; opacity: 0.9; text-decoration: none; font-weight: 500;">Home</a>
+                     <a href="#" style="color: white; opacity: 0.9; text-decoration: none; font-weight: 500;">Products</a>
+                     <a href="#" style="color: white; opacity: 0.9; text-decoration: none; font-weight: 500;">About</a>
+                     <a href="#" style="color: white; opacity: 0.9; text-decoration: none; font-weight: 500;">Contact</a>
+                     <button style="background: white; color: ${primary}; padding: 10px 24px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer;">
+                        Sign In
+                     </button>
+                  </div>
+               </nav>
+
+               <!-- Hero Section with Gradient -->
+               <section style="padding: 100px 40px; text-align: center; background: linear-gradient(135deg, ${primary}20 0%, ${secondary}20 50%, ${accent || secondary}15 100%); position: relative; overflow: hidden;">
+                  <div style="position: relative; z-index: 1;">
+                     <div style="display: inline-block; background: ${primary}30; color: ${primary}; padding: 8px 20px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 24px;">
+                        ✨ New Feature Available
+                     </div>
+                     <h1 style="font-size: 64px; font-weight: 900; margin-bottom: 24px; color: ${textColor}; line-height: 1.1;">
+                        Transform Your<br/>
+                        <span style="background: linear-gradient(135deg, ${primary}, ${secondary}); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Digital Experience</span>
+                     </h1>
+                     <p style="font-size: 20px; color: ${mutedText}; margin-bottom: 40px; max-width: 700px; margin-left: auto; margin-right: auto; line-height: 1.6;">
+                        Discover the perfect blend of design and functionality with our cutting-edge platform. Built with your custom color palette.
+                     </p>
+                     <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                        <button style="background: ${primary}; color: white; padding: 18px 40px; border-radius: 12px; border: none; font-weight: 600; font-size: 16px; cursor: pointer; box-shadow: 0 4px 14px ${primary}40;">
+                           Get Started Free →
+                        </button>
+                        <button style="background: transparent; color: ${primary}; padding: 18px 40px; border-radius: 12px; border: 2px solid ${primary}; font-weight: 600; font-size: 16px; cursor: pointer;">
+                           Watch Demo
+                        </button>
+                     </div>
+                  </div>
+               </section>
+
+               <!-- Stats Section -->
+               <section style="padding: 60px 40px; background: ${primary}; color: white;">
+                  <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; text-align: center;">
+                     ${[
+               { number: '50K+', label: 'Active Users' },
+               { number: '4.9/5', label: 'User Rating' },
+               { number: '99.9%', label: 'Uptime' },
+               { number: '24/7', label: 'Support' }
+            ].map(stat => `
+                        <div>
+                           <div style="font-size: 42px; font-weight: 900; margin-bottom: 8px;">${stat.number}</div>
+                           <div style="font-size: 16px; opacity: 0.9;">${stat.label}</div>
+                        </div>
+                     `).join('')}
+                  </div>
+               </section>
+
+               <!-- Features Grid -->
+               <section style="padding: 100px 40px; max-width: 1200px; margin: 0 auto;">
+                  <div style="text-align: center; margin-bottom: 60px;">
+                     <h2 style="font-size: 48px; font-weight: bold; margin-bottom: 16px; color: ${textColor};">
+                        Powerful Features
+                     </h2>
+                     <p style="font-size: 18px; color: ${mutedText}; max-width: 600px; margin: 0 auto;">
+                        Everything you need to build amazing experiences
+                     </p>
+                  </div>
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px;">
+                     ${[
+               {
+                  icon: '🎨',
+                  title: 'Beautiful Design',
+                  desc: 'Crafted with attention to detail using your brand colors',
+                  color: primary
+               },
+               {
+                  icon: '⚡',
+                  title: 'Lightning Fast',
+                  desc: 'Optimized performance for the best user experience',
+                  color: secondary
+               },
+               {
+                  icon: '🔒',
+                  title: 'Secure & Safe',
+                  desc: 'Enterprise-grade security to protect your data',
+                  color: accent || primary
+               },
+               {
+                  icon: '📱',
+                  title: 'Fully Responsive',
+                  desc: 'Works perfectly on all devices and screen sizes',
+                  color: extractedColors[3] || secondary
+               },
+               {
+                  icon: '🚀',
+                  title: 'Easy to Use',
+                  desc: 'Intuitive interface designed for everyone',
+                  color: extractedColors[4] || primary
+               },
+               {
+                  icon: '💎',
+                  title: 'Premium Quality',
+                  desc: 'Professional-grade tools for your business',
+                  color: extractedColors[5] || secondary
+               }
+            ].map(feature => `
+                        <div style="padding: 40px; border-radius: 20px; background: ${cardBg}; border: 1px solid ${cardBorder}; transition: transform 0.3s ease;">
+                           <div style="width: 64px; height: 64px; background: ${feature.color}20; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 24px;">
+                              ${feature.icon}
+                           </div>
+                           <h3 style="font-size: 24px; font-weight: bold; margin-bottom: 12px; color: ${feature.color};">
+                              ${feature.title}
+                           </h3>
+                           <p style="color: ${mutedText}; line-height: 1.6; font-size: 16px;">
+                              ${feature.desc}
+                           </p>
+                        </div>
+                     `).join('')}
+                  </div>
+               </section>
+
+               <!-- Testimonial Section -->
+               <section style="padding: 100px 40px; background: linear-gradient(135deg, ${secondary}15 0%, ${primary}15 100%);">
+                  <div style="max-width: 1200px; margin: 0 auto; text-align: center;">
+                     <h2 style="font-size: 48px; font-weight: bold; margin-bottom: 60px; color: ${textColor};">
+                        What Our Users Say
+                     </h2>
+                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px;">
+                        ${[
+               { name: 'Sarah Johnson', role: 'CEO, TechCorp', text: 'This platform transformed how we work. Absolutely incredible!' },
+               { name: 'Mike Chen', role: 'Designer', text: 'The color palette feature is a game-changer for our design team.' },
+               { name: 'Emily Davis', role: 'Marketing Director', text: 'Best investment we made this year. Highly recommended!' }
+            ].map((testimonial, i) => `
+                           <div style="padding: 32px; background: ${bgColor}; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                              <div style="color: ${extractedColors[i] || primary}; font-size: 32px; margin-bottom: 16px;">★★★★★</div>
+                              <p style="color: ${textColor}; font-size: 16px; line-height: 1.6; margin-bottom: 20px; font-style: italic;">
+                                 "${testimonial.text}"
+                              </p>
+                              <div style="display: flex; align-items: center; gap: 12px;">
+                                 <div style="width: 48px; height: 48px; background: ${extractedColors[i] || primary}; border-radius: 50%;"></div>
+                                 <div style="text-align: left;">
+                                    <div style="font-weight: bold; color: ${textColor};">${testimonial.name}</div>
+                                    <div style="font-size: 14px; color: ${mutedText};">${testimonial.role}</div>
+                                 </div>
+                              </div>
+                           </div>
+                        `).join('')}
+                     </div>
+                  </div>
+               </section>
+
+               <!-- CTA Section -->
+               <section style="padding: 100px 40px; background: linear-gradient(135deg, ${primary} 0%, ${secondary} 100%); text-align: center; color: white;">
+                  <h2 style="font-size: 56px; font-weight: bold; margin-bottom: 20px;">
+                     Ready to Get Started?
+                  </h2>
+                  <p style="font-size: 20px; opacity: 0.95; margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                     Join thousands of satisfied customers and transform your digital experience today
+                  </p>
+                  <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                     <button style="background: white; color: ${primary}; padding: 18px 48px; border-radius: 12px; border: none; font-weight: 700; font-size: 18px; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
+                        Start Free Trial
+                     </button>
+                     <button style="background: transparent; color: white; padding: 18px 48px; border-radius: 12px; border: 2px solid white; font-weight: 600; font-size: 18px; cursor: pointer;">
+                        Contact Sales
+                     </button>
+                  </div>
+               </section>
+
+               <!-- Footer -->
+               <footer style="padding: 60px 40px 40px; background: ${isDarkMode ? '#050505' : '#f9fafb'};">
+                  <div style="max-width: 1200px; margin: 0 auto;">
+                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 40px;">
+                        <div>
+                           <div style="font-size: 24px; font-weight: bold; color: ${primary}; margin-bottom: 16px;">YourBrand</div>
+                           <p style="color: ${mutedText}; font-size: 14px; line-height: 1.6;">
+                              Building the future of digital experiences with beautiful design.
+                           </p>
+                        </div>
+                        <div>
+                           <div style="font-weight: bold; color: ${textColor}; margin-bottom: 16px;">Product</div>
+                           <div style="display: flex; flex-direction: column; gap: 8px;">
+                              <a href="#" style="color: ${mutedText}; text-decoration: none; font-size: 14px;">Features</a>
+                              <a href="#" style="color: ${mutedText}; text-decoration: none; font-size: 14px;">Pricing</a>
+                              <a href="#" style="color: ${mutedText}; text-decoration: none; font-size: 14px;">Updates</a>
+                           </div>
+                        </div>
+                        <div>
+                           <div style="font-weight: bold; color: ${textColor}; margin-bottom: 16px;">Company</div>
+                           <div style="display: flex; flex-direction: column; gap: 8px;">
+                              <a href="#" style="color: ${mutedText}; text-decoration: none; font-size: 14px;">About</a>
+                              <a href="#" style="color: ${mutedText}; text-decoration: none; font-size: 14px;">Careers</a>
+                              <a href="#" style="color: ${mutedText}; text-decoration: none; font-size: 14px;">Contact</a>
+                           </div>
+                        </div>
+                        <div>
+                           <div style="font-weight: bold; color: ${textColor}; margin-bottom: 16px;">Legal</div>
+                           <div style="display: flex; flex-direction: column; gap: 8px;">
+                              <a href="#" style="color: ${mutedText}; text-decoration: none; font-size: 14px;">Privacy</a>
+                              <a href="#" style="color: ${mutedText}; text-decoration: none; font-size: 14px;">Terms</a>
+                              <a href="#" style="color: ${mutedText}; text-decoration: none; font-size: 14px;">Cookie Policy</a>
+                           </div>
+                        </div>
+                     </div>
+                     <div style="border-top: 1px solid ${cardBorder}; padding-top: 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                        <p style="color: ${mutedText}; font-size: 14px;">
+                           © 2026 YourBrand. All rights reserved.
+                        </p>
+                        <div style="display: flex; gap: 16px;">
+                           <a href="#" style="color: ${mutedText}; text-decoration: none;">Twitter</a>
+                           <a href="#" style="color: ${mutedText}; text-decoration: none;">LinkedIn</a>
+                           <a href="#" style="color: ${mutedText}; text-decoration: none;">GitHub</a>
+                        </div>
+                     </div>
+                  </div>
+               </footer>
+            </div>
+         `;
+      }
+
+      // Update theme color
+      function updateThemeColor(color) {
+         currentThemeColors.primary = color;
+         updateWebsitePreview();
+         showNotification('Theme updated! 🎨');
+      }
+
+      // Toggle dark mode
+      function toggleDarkMode() {
+         isDarkMode = !isDarkMode;
+         const toggle = document.getElementById('darkModeToggle');
+         toggle.classList.toggle('active');
+         updateWebsitePreview();
+      }
+
+      // Generate accessibility info
+      function generateAccessibility() {
+         const accessibilityGrid = document.getElementById('accessibilityGrid');
+         const combinations = [];
+
+         for (let i = 0; i < extractedColors.length; i++) {
+            for (let j = i + 1; j < extractedColors.length; j++) {
+               const contrast = getContrastRatio(extractedColors[i], extractedColors[j]);
+               combinations.push({
+                  bg: extractedColors[i],
+                  fg: extractedColors[j],
+                  contrast: contrast,
+                  passAA: contrast >= 4.5,
+                  passAAA: contrast >= 7
+               });
+            }
+         }
+
+         combinations.sort((a, b) => b.contrast - a.contrast);
+
+         accessibilityGrid.innerHTML = `
+            <div class="glass-card p-6">
+               <h3 class="text-xl font-bold mb-4">Contrast Ratios (WCAG 2.1)</h3>
+               <div class="grid gap-4">
+                  ${combinations.slice(0, 10).map(combo => `
+                     <div class="flex items-center justify-between p-4 rounded-lg" style="background: rgba(255,255,255,0.03);">
+                        <div class="flex items-center gap-4">
+                           <div class="flex gap-2">
+                              <div class="w-12 h-12 rounded" style="background: ${combo.bg}"></div>
+                              <div class="w-12 h-12 rounded" style="background: ${combo.fg}"></div>
+                           </div>
+                           <div>
+                              <div class="font-mono text-sm">${combo.bg} / ${combo.fg}</div>
+                              <div class="text-xs text-gray-500">Contrast: ${combo.contrast.toFixed(2)}:1</div>
+                           </div>
+                        </div>
+                        <div class="flex gap-2">
+                           <span class="contrast-badge ${combo.passAA ? 'contrast-pass' : 'contrast-fail'}">
+                              ${combo.passAA ? '✓' : '✗'} AA
+                           </span>
+                           <span class="contrast-badge ${combo.passAAA ? 'contrast-pass' : 'contrast-fail'}">
+                              ${combo.passAAA ? '✓' : '✗'} AAA
+                           </span>
+                        </div>
+                     </div>
+                  `).join('')}
+               </div>
+            </div>
+
+            <div class="glass-card p-6">
+               <h3 class="text-xl font-bold mb-4">Color Blindness Simulation</h3>
+               <div class="grid md:grid-cols-2 gap-4">
+                  ${['Protanopia (Red-Blind)', 'Deuteranopia (Green-Blind)', 'Tritanopia (Blue-Blind)', 'Achromatopsia (Grayscale)'].map(type => `
+                     <div class="p-4 rounded-lg" style="background: rgba(255,255,255,0.03);">
+                        <div class="font-semibold mb-3">${type}</div>
+                        <div class="flex gap-2">
+                           ${extractedColors.slice(0, 5).map(color => `
+                              <div class="w-12 h-12 rounded" style="background: ${simulateColorBlindness(color, type)}"></div>
+                           `).join('')}
+                        </div>
+                     </div>
+                  `).join('')}
+               </div>
+            </div>
+         `;
+      }
+
+      // Get contrast ratio
+      function getContrastRatio(color1, color2) {
+         const lum1 = getLuminance(color1);
+         const lum2 = getLuminance(color2);
+         const lighter = Math.max(lum1, lum2);
+         const darker = Math.min(lum1, lum2);
+         return (lighter + 0.05) / (darker + 0.05);
+      }
+
+      // Get luminance
+      function getLuminance(hex) {
+         const rgb = hexToRgb(hex);
+         const [r, g, b] = [rgb.r, rgb.g, rgb.b].map(val => {
+            val = val / 255;
+            return val <= 0.03928 ? val / 12.92 : Math.pow((val + 0.055) / 1.055, 2.4);
+         });
+         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+
+      // Simulate color blindness (simplified)
+      function simulateColorBlindness(hex, type) {
+         const rgb = hexToRgb(hex);
+         let r = rgb.r, g = rgb.g, b = rgb.b;
+
+         if (type.includes('Protanopia')) {
+            r = 0.567 * r + 0.433 * g;
+            g = 0.558 * r + 0.442 * g;
+         } else if (type.includes('Deuteranopia')) {
+            r = 0.625 * r + 0.375 * g;
+            g = 0.7 * r + 0.3 * g;
+         } else if (type.includes('Tritanopia')) {
+            g = 0.95 * g + 0.05 * b;
+            b = 0.433 * g + 0.567 * b;
+         } else if (type.includes('Achromatopsia')) {
+            const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = g = b = gray;
+         }
+
+         return rgbToHex(Math.round(r), Math.round(g), Math.round(b));
+      }
+
+      // Generate mockups
+      function generateMockups() {
+         const mockupsGrid = document.getElementById('mockupsGrid');
+         mockupsGrid.innerHTML = `
+            <!-- Mobile App UI -->
+            <div class="website-mockup" style="background: ${extractedColors[0]};">
+               <div class="p-6">
+                  <div class="flex items-center justify-between mb-6">
+                     <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full" style="background: white;"></div>
+                        <div>
+                           <div style="color: white; font-weight: bold; font-size: 16px;">Dashboard</div>
+                           <div style="color: rgba(255,255,255,0.7); font-size: 12px;">Welcome back!</div>
+                        </div>
+                     </div>
+                     <div style="color: white; font-size: 24px;">🔔</div>
+                  </div>
+                  
+                  <div style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 20px; border-radius: 16px; margin-bottom: 16px;">
+                     <div style="color: rgba(255,255,255,0.9); font-size: 14px; margin-bottom: 8px;">Total Balance</div>
+                     <div style="color: white; font-size: 32px; font-weight: bold;">$12,450</div>
+                     <div style="color: ${extractedColors[2]}; font-size: 14px; margin-top: 8px;">↑ 12.5% this month</div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                     ${extractedColors.slice(0, 4).map((color, i) => `
+                        <div style="background: ${color}; padding: 20px; border-radius: 12px; min-height: 100px; display: flex; flex-direction: column; justify-content: space-between;">
+                           <div style="color: white; font-size: 24px;">${['📊', '💰', '📈', '🎯'][i]}</div>
+                           <div style="color: white; font-weight: bold;">${['Analytics', 'Wallet', 'Growth', 'Goals'][i]}</div>
+                        </div>
+                     `).join('')}
+                  </div>
+               </div>
+            </div>
+
+            <!-- Social Media Post -->
+            <div class="website-mockup p-8" style="background: linear-gradient(135deg, ${extractedColors[0]} 0%, ${extractedColors[1]} 100%);">
+               <div class="text-center text-white">
+                  <div class="mb-6">
+                     <div class="w-20 h-20 mx-auto rounded-full mb-4" style="background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; font-size: 40px;">
+                        ✨
+                     </div>
+                  </div>
+                  <div class="text-4xl font-bold mb-4">Your Brand</div>
+                  <div class="h-1 w-24 mx-auto mb-4" style="background: rgba(255,255,255,0.4);"></div>
+                  <div class="text-lg opacity-90 mb-6">Premium Color Palette</div>
+                  <div class="flex gap-2 justify-center">
+                     ${extractedColors.slice(0, 5).map(color => `
+                        <div class="w-8 h-8 rounded-full" style="background: ${color}; border: 2px solid white;"></div>
+                     `).join('')}
+                  </div>
+               </div>
+            </div>
+
+            <!-- Modern Business Card -->
+            <div class="website-mockup p-8" style="background: ${extractedColors[1]};">
+               <div class="flex flex-col h-full justify-between" style="min-height: 240px;">
+                  <div>
+                     <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 rounded-xl" style="background: ${extractedColors[0]}; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 20px;">
+                           YB
+                        </div>
+                        <div style="color: white; font-size: 18px; font-weight: bold;">YourBrand</div>
+                     </div>
+                  </div>
+                  <div>
+                     <div style="color: white; font-size: 24px; font-weight: bold; margin-bottom: 8px;">
+                        John Doe
+                     </div>
+                     <div style="color: rgba(255,255,255,0.8); margin-bottom: 16px; font-size: 14px;">
+                        Creative Director
+                     </div>
+                     <div style="color: rgba(255,255,255,0.6); font-size: 13px; line-height: 1.8;">
+                        📧 hello@yourbrand.com<br>
+                        📱 +1 (555) 123-4567
+                     </div>
+                  </div>
+               </div>
+            </div>
+
+            <!-- E-commerce Product Card -->
+            <div class="website-mockup overflow-hidden">
+               <div style="height: 220px; background: linear-gradient(135deg, ${extractedColors[0]}, ${extractedColors[1]}); display: flex; align-items: center; justify-content: center;">
+                  <div style="font-size: 80px;">👟</div>
+               </div>
+               <div class="p-6">
+                  <div style="display: flex; gap: 4px; margin-bottom: 12px;">
+                     ${extractedColors.slice(0, 4).map(color => `
+                        <div style="width: 20px; height: 20px; background: ${color}; border-radius: 4px; cursor: pointer;"></div>
+                     `).join('')}
+                  </div>
+                  <div style="font-size: 22px; font-weight: bold; margin-bottom: 8px;">
+                     Premium Sneakers
+                  </div>
+                  <div style="color: #666; margin-bottom: 16px; font-size: 14px;">
+                     Limited Edition Collection
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                     <div style="font-size: 28px; font-weight: bold; color: ${extractedColors[0]};">
+                        $149
+                     </div>
+                     <button style="background: ${extractedColors[0]}; color: white; padding: 12px 28px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer;">
+                        Add to Cart
+                     </button>
+                  </div>
+               </div>
+            </div>
+
+            <!-- Email Newsletter -->
+            <div class="website-mockup">
+               <div style="background: linear-gradient(135deg, ${extractedColors[0]} 0%, ${extractedColors[1]} 100%); padding: 32px; text-align: center;">
+                  <div style="color: white; font-size: 36px; font-weight: bold; margin-bottom: 8px;">
+                     Newsletter
+                  </div>
+                  <div style="color: rgba(255,255,255,0.9); font-size: 14px;">
+                     Stay updated with our latest news
+                  </div>
+               </div>
+               <div class="p-6">
+                  <div style="font-size: 18px; font-weight: bold; margin-bottom: 12px;">
+                     🎉 Exciting Updates Inside
+                  </div>
+                  <div style="color: #666; line-height: 1.6; margin-bottom: 20px; font-size: 14px;">
+                     Discover our latest features, exclusive offers, and insider tips to make the most of your experience.
+                  </div>
+                  <button style="background: ${extractedColors[1]}; color: white; padding: 14px 32px; border-radius: 10px; border: none; font-weight: 600; width: 100%; cursor: pointer;">
+                     Read Full Newsletter →
+                  </button>
+               </div>
+            </div>
+
+            <!-- Analytics Dashboard Card -->
+            <div class="website-mockup p-6">
+               <div class="flex items-center justify-between mb-5">
+                  <div>
+                     <div style="font-size: 18px; font-weight: bold; margin-bottom: 4px;">Analytics</div>
+                     <div style="color: #666; font-size: 13px;">Last 30 days</div>
+                  </div>
+                  <div style="color: ${extractedColors[0]}; font-weight: 600; font-size: 14px; cursor: pointer;">View All →</div>
+               </div>
+               
+               <div class="grid grid-cols-2 gap-3 mb-4">
+                  ${[
+               { label: 'Users', value: '2.4K', change: '+12%', color: extractedColors[0] },
+               { label: 'Revenue', value: '$12K', change: '+8%', color: extractedColors[1] }
+            ].map(stat => `
+                     <div style="padding: 16px; background: ${stat.color}15; border-radius: 12px; border: 1px solid ${stat.color}30;">
+                        <div style="color: #666; font-size: 11px; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">${stat.label}</div>
+                        <div style="display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px;">
+                           <div style="font-size: 24px; font-weight: bold; color: ${stat.color};">${stat.value}</div>
+                           <div style="font-size: 12px; color: #22c55e; font-weight: 600;">${stat.change}</div>
+                        </div>
+                     </div>
+                  `).join('')}
+               </div>
+
+               <div style="height: 120px; background: linear-gradient(to top, ${extractedColors[0]}25 0%, ${extractedColors[0]}10 50%, transparent 100%); border-radius: 12px; position: relative; overflow: hidden;">
+                  <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 60%; background: linear-gradient(to top, ${extractedColors[0]}40, transparent);"></div>
+               </div>
+            </div>
+         `;
+      }
+
+      // Copy all colors
+      function copyAllColors() {
+         const colorsList = extractedColors.join(', ');
+         navigator.clipboard.writeText(colorsList);
+         showNotification(`Copied ${extractedColors.length} colors! 🎨`);
+      }
+
+      // Download palette as image
+      function downloadPalette() {
+         const paletteCanvas = document.createElement('canvas');
+         paletteCanvas.width = 1200;
+         paletteCanvas.height = 400;
+         const ctx = paletteCanvas.getContext('2d');
+
+         // Background
+         ctx.fillStyle = '#0a0a0a';
+         ctx.fillRect(0, 0, 1200, 400);
+
+         // Title
+         ctx.fillStyle = '#ffffff';
+         ctx.font = 'bold 32px Inter';
+         ctx.fillText('Color Palette', 40, 60);
+
+         // Draw color swatches
+         const swatchWidth = 140;
+         const swatchHeight = 200;
+         const gap = 15;
+         const startY = 100;
+
+         extractedColors.forEach((color, i) => {
+            const x = 40 + (swatchWidth + gap) * i;
+
+            // Draw swatch
+            ctx.fillStyle = color;
+            ctx.fillRect(x, startY, swatchWidth, swatchHeight);
+
+            // Draw hex code
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 16px monospace';
+            ctx.fillText(color.toUpperCase(), x + 10, startY + swatchHeight + 30);
+
+            // Draw color name
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '14px Inter';
+            const name = getColorName(color);
+            ctx.fillText(name, x + 10, startY + swatchHeight + 55);
+         });
+
+         // Convert to image and download
+         paletteCanvas.toBlob((blob) => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'color-palette.png';
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Palette image downloaded! 💾');
+         });
+      }
+
+      // Copy color
+      function copyColor(value) {
+         navigator.clipboard.writeText(value.toUpperCase());
+         showNotification(`Copied: ${value.toUpperCase()} ✓`);
+      }
+
+      // Show main content
+      function showMainContent() {
+         uploadSection.classList.add('hidden');
+         mainContent.classList.remove('hidden');
+         generateAdvancedFeatures();
+      }
+
+      // Reset app
+      function resetApp() {
+         uploadSection.classList.remove('hidden');
+         mainContent.classList.add('hidden');
+         fileInput.value = '';
+         extractedColors = [];
+         colorCount.textContent = '0';
+      }
+
+      // Show notification
+      function showNotification(message) {
+         const notification = document.createElement('div');
+         notification.className = 'notification';
+         notification.textContent = message;
+         document.body.appendChild(notification);
+         setTimeout(() => notification.remove(), 2500);
+      }
+
+      // Color utilities
+      function rgbToHex(r, g, b) {
+         return '#' + [r, g, b].map(x => {
+            const hex = Math.max(0, Math.min(255, x)).toString(16);
+            return hex.length === 1 ? '0' + hex : hex;
+         }).join('');
+      }
+
+      function hexToRgb(hex) {
+         const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+         return result ? {
+            r: parseInt(result[1], 16),
+            g: parseInt(result[2], 16),
+            b: parseInt(result[3], 16)
+         } : null;
+      }
+
+      function rgbToHsl(r, g, b) {
+         r /= 255; g /= 255; b /= 255;
+         const max = Math.max(r, g, b), min = Math.min(r, g, b);
+         let h, s, l = (max + min) / 2;
+
+         if (max === min) {
+            h = s = 0;
+         } else {
+            const d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            switch (max) {
+               case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+               case g: h = ((b - r) / d + 2) / 6; break;
+               case b: h = ((r - g) / d + 4) / 6; break;
+            }
+         }
+
+         return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+      }
+
+      function hslToHex(h, s, l) {
+         h /= 360; s /= 100; l /= 100;
+         let r, g, b;
+
+         if (s === 0) {
+            r = g = b = l;
+         } else {
+            const hue2rgb = (p, q, t) => {
+               if (t < 0) t += 1;
+               if (t > 1) t -= 1;
+               if (t < 1 / 6) return p + (q - p) * 6 * t;
+               if (t < 1 / 2) return q;
+               if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+               return p;
+            };
+
+            const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+            const p = 2 * l - q;
+            r = hue2rgb(p, q, h + 1 / 3);
+            g = hue2rgb(p, q, h);
+            b = hue2rgb(p, q, h - 1 / 3);
+         }
+
+         return rgbToHex(Math.round(r * 255), Math.round(g * 255), Math.round(b * 255));
+      }
+
+      function getColorName(hex) {
+         const rgb = hexToRgb(hex);
+         const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+
+         let hueName = '';
+         if (hsl.s < 10) hueName = 'Gray';
+         else if (hsl.h < 15) hueName = 'Red';
+         else if (hsl.h < 45) hueName = 'Orange';
+         else if (hsl.h < 70) hueName = 'Yellow';
+         else if (hsl.h < 150) hueName = 'Green';
+         else if (hsl.h < 190) hueName = 'Cyan';
+         else if (hsl.h < 260) hueName = 'Blue';
+         else if (hsl.h < 290) hueName = 'Purple';
+         else if (hsl.h < 330) hueName = 'Magenta';
+         else hueName = 'Red';
+
+         let descriptor = '';
+         if (hsl.l < 20) descriptor = 'Dark ';
+         else if (hsl.l > 80) descriptor = 'Light ';
+         else if (hsl.s < 30) descriptor = 'Muted ';
+         else if (hsl.s > 70) descriptor = 'Vibrant ';
+
+         return descriptor + hueName;
+      }
+   </script>
+</body>
+
+</html>
